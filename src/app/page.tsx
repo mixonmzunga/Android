@@ -8,7 +8,8 @@ import {
   Camera, Users, MapPin, Radio, Compass, MonitorSmartphone,
   Grid3X3, PlusCircle, HelpCircle, User, Lock,
   Upload, Folder, ChevronDown, X, HardDrive, CloudUpload,
-  Battery, Signal, Volume2, Bluetooth
+  Battery, Signal, Volume2, Bluetooth, Cpu, Download,
+  CheckCircle, Clock, Zap, Shield, RefreshCw
 } from 'lucide-react'
 
 // ---- Types ----
@@ -215,80 +216,134 @@ export default function Home() {
         <AnimatePresence>
           {toolOpen && (
             <motion.div
-              initial={{ x: 300, opacity: 0 }}
+              initial={{ x: 380, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
-              exit={{ x: 300, opacity: 0 }}
+              exit={{ x: 380, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              className="w-[280px] shrink-0 bg-gray-900/85 backdrop-blur-2xl border-l border-white/10 flex flex-col overflow-hidden"
+              className="w-[360px] shrink-0 bg-gray-950/90 backdrop-blur-2xl border-l border-white/10 flex flex-col overflow-hidden"
             >
-              {/* Toolbox Header */}
-              <div className="px-4 py-3 bg-blue-500/70 flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-2">
-                  <Grid3X3 className="w-4 h-4 text-white/80" />
-                  <span className="text-white font-semibold text-sm">Toolbox</span>
+              {/* ── Toolbox Header ── */}
+              <div className="px-5 py-4 bg-gradient-to-r from-blue-600/80 to-blue-500/60 flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
+                    <Grid3X3 className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <span className="text-white font-bold text-sm block leading-tight">Toolbox</span>
+                    <span className="text-blue-100 text-[10px]">Device Management</span>
+                  </div>
                 </div>
-                <button onClick={() => setToolOpen(false)} className="p-1 rounded-md hover:bg-white/10 transition-colors">
+                <button onClick={() => setToolOpen(false)} className="p-1.5 rounded-lg hover:bg-white/10 transition-colors">
                   <X className="w-4 h-4 text-white" />
                 </button>
               </div>
 
-              {/* Tool shortcuts */}
-              <div className="px-4 py-4 border-b border-white/5 shrink-0">
-                <div className="grid grid-cols-4 gap-2">
-                  <ToolIcon icon={Smartphone} label="Summary" />
-                  <ToolIcon icon={FileText} label="Files" />
-                  <ToolIcon icon={Globe} label="URL" />
-                  <ToolIcon icon={CloudUpload} label="Upload" />
+              {/* ── Scrollable Content ── */}
+              <div className="flex-1 overflow-y-auto">
+
+                {/* Quick Tools Grid */}
+                <div className="px-5 py-4 border-b border-white/5">
+                  <SectionLabel icon={Zap} label="Quick Tools" />
+                  <div className="grid grid-cols-4 gap-2.5 mt-3">
+                    <ToolButton icon={Smartphone} label="Summary" color="bg-blue-500/20" />
+                    <ToolButton icon={FileText} label="Files" color="bg-amber-500/20" />
+                    <ToolButton icon={Globe} label="URL" color="bg-emerald-500/20" />
+                    <ToolButton icon={CloudUpload} label="Upload" color="bg-violet-500/20" />
+                    <ToolButton icon={Download} label="Install" color="bg-rose-500/20" />
+                    <ToolButton icon={Shield} label="Security" color="bg-cyan-500/20" />
+                    <ToolButton icon={RefreshCw} label="Sync" color="bg-orange-500/20" />
+                    <ToolButton icon={Clock} label="History" color="bg-pink-500/20" />
+                  </div>
+                </div>
+
+                {/* Device Info */}
+                <div className="px-5 py-4 border-b border-white/5">
+                  <SectionLabel icon={Smartphone} label="Device Info" />
+                  <div className="mt-3 bg-white/5 rounded-xl p-4 border border-white/5">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                        <Smartphone className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="text-white text-sm font-semibold">Samsung Galaxy S24</p>
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <span className="relative flex h-1.5 w-1.5">
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                          </span>
+                          <span className="text-emerald-400 text-[10px] font-semibold">Online</span>
+                          <span className="text-gray-500 text-[10px]">• Android 14</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Resource bars */}
+                    <div className="space-y-3">
+                      <ResourceBar icon={<Battery className="w-3.5 h-3.5" />} label="Battery" value="78%" percent={78} color="bg-emerald-500" track="bg-emerald-500/20" />
+                      <ResourceBar icon={<HardDrive className="w-3.5 h-3.5" />} label="Storage" value="64.2 / 256 GB" percent={25} color="bg-blue-500" track="bg-blue-500/20" />
+                      <ResourceBar icon={<Cpu className="w-3.5 h-3.5" />} label="RAM" value="4.2 / 12 GB" percent={35} color="bg-violet-500" track="bg-violet-500/20" />
+                    </div>
+
+                    {/* Quick stats row */}
+                    <div className="grid grid-cols-3 gap-2 mt-4">
+                      <StatChip icon={<Signal className="w-3 h-3" />} label="5G" color="text-cyan-400" />
+                      <StatChip icon={<Wifi className="w-3 h-3" />} label="Wi-Fi" color="text-blue-400" />
+                      <StatChip icon={<Bluetooth className="w-3 h-3" />} label="Active" color="text-purple-400" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Upload Destination */}
+                <div className="px-5 py-4 border-b border-white/5">
+                  <SectionLabel icon={Folder} label="Upload Destination" />
+                  <div className="mt-3 flex items-center gap-2.5 bg-white/5 rounded-xl px-4 py-3 border border-white/5">
+                    <Folder className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span className="text-gray-300 text-xs font-mono">/sdcard/droidcontrol/upload</span>
+                  </div>
+                </div>
+
+                {/* Drag & Drop Upload */}
+                <div className="px-5 py-4 border-b border-white/5">
+                  <SectionLabel icon={CloudUpload} label="File Transfer" />
+                  <motion.div
+                    whileHover={{ scale: 1.01 }}
+                    className="mt-3 flex flex-col items-center py-8 rounded-xl border-2 border-dashed border-white/10 hover:border-blue-400/30 hover:bg-blue-400/5 transition-colors cursor-pointer"
+                  >
+                    <div className="w-16 h-16 rounded-2xl bg-blue-500/10 flex items-center justify-center mb-3">
+                      <CloudUpload className="w-8 h-8 text-blue-400" />
+                    </div>
+                    <p className="text-gray-200 text-sm font-semibold mb-0.5">Drag & Drop files here</p>
+                    <p className="text-gray-500 text-[11px]">or click to browse • up to 2GB</p>
+                    <button className="mt-4 px-6 py-2.5 bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold rounded-xl transition-colors flex items-center gap-2 shadow-lg shadow-blue-500/25">
+                      <Upload className="w-3.5 h-3.5" />
+                      Upload Files
+                    </button>
+                  </motion.div>
+                </div>
+
+                {/* Recent Activity */}
+                <div className="px-5 py-4">
+                  <SectionLabel icon={Clock} label="Recent Activity" />
+                  <div className="mt-3 space-y-2">
+                    <ActivityItem icon={<CheckCircle className="w-3.5 h-3.5" />} text="Telegram v10.8 installed" time="2 min ago" iconColor="text-emerald-400" />
+                    <ActivityItem icon={<Upload className="w-3.5 h-3.5" />} text="report.pdf uploaded" time="15 min ago" iconColor="text-blue-400" />
+                    <ActivityItem icon={<Download className="w-3.5 h-3.5" />} text="VLC Player installing… 65%" time="Just now" iconColor="text-amber-400" />
+                    <ActivityItem icon={<RefreshCw className="w-3.5 h-3.5" />} text="Files synced successfully" time="1 hr ago" iconColor="text-violet-400" />
+                  </div>
                 </div>
               </div>
 
-              {/* Upload destination */}
-              <div className="px-4 py-3 border-b border-white/5 shrink-0">
-                <p className="text-gray-500 text-[10px] font-semibold uppercase tracking-widest mb-2">Upload Destination</p>
-                <div className="flex items-center gap-2 bg-white/5 rounded-lg px-3 py-2.5 border border-white/5">
-                  <Folder className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  <span className="text-gray-300 text-[11px] font-mono truncate">/sdcard/droid/upload</span>
-                </div>
-              </div>
-
-              {/* Drag & Drop area */}
-              <div className="flex-1 flex flex-col items-center justify-center px-6 py-6">
-                <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  className="w-24 h-24 rounded-2xl bg-white/5 border-2 border-dashed border-white/15 flex items-center justify-center mb-4 hover:border-blue-400/40 hover:bg-blue-400/5 transition-colors cursor-pointer"
-                >
-                  <CloudUpload className="w-10 h-10 text-gray-400" />
-                </motion.div>
-                <p className="text-gray-300 text-xs text-center font-medium mb-0.5">Drag & Drop files here</p>
-                <p className="text-gray-500 text-[10px] text-center">or click to browse</p>
-                <button className="mt-5 px-5 py-2 bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold rounded-xl transition-colors flex items-center gap-2 shadow-lg shadow-blue-500/20">
-                  <Upload className="w-3.5 h-3.5" />
-                  Upload Files
-                </button>
-              </div>
-
-              {/* Device Status */}
-              <div className="px-4 py-3 bg-black/30 border-t border-white/5 shrink-0">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                  </span>
-                  <span className="text-emerald-400 text-[11px] font-semibold">Samsung Galaxy S24</span>
-                </div>
-                <div className="grid grid-cols-3 gap-2 text-[10px]">
-                  <div className="flex items-center gap-1 text-gray-400">
-                    <Battery className="w-3 h-3 text-emerald-400" />
-                    <span>78%</span>
+              {/* ── Footer Status ── */}
+              <div className="px-5 py-3 bg-black/40 border-t border-white/5 shrink-0">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                    </span>
+                    <span className="text-emerald-400 text-[11px] font-semibold">Connected</span>
                   </div>
-                  <div className="flex items-center gap-1 text-gray-400">
-                    <HardDrive className="w-3 h-3 text-blue-400" />
-                    <span>64.2/256G</span>
-                  </div>
-                  <div className="flex items-center gap-1 text-gray-400">
-                    <Signal className="w-3 h-3 text-cyan-400" />
-                    <span>5G</span>
-                  </div>
+                  <span className="text-gray-500 text-[10px]">{timeStr || '--:--'}</span>
                 </div>
               </div>
             </motion.div>
@@ -409,13 +464,60 @@ function DockIcon({ app, onClick }: { app: AppItem; onClick: () => void }) {
   )
 }
 
-function ToolIcon({ icon: Icon, label }: { icon: React.ComponentType<{ className?: string }>; label: string }) {
+function ToolButton({ icon: Icon, label, color }: { icon: React.ComponentType<{ className?: string }>; label: string; color: string }) {
   return (
-    <button className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-white/10 transition-colors">
-      <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
-        <Icon className="w-4 h-4 text-white" />
+    <button className="flex flex-col items-center gap-1.5 p-2.5 rounded-xl hover:bg-white/5 transition-colors group">
+      <div className={`w-10 h-10 rounded-xl ${color} flex items-center justify-center group-hover:scale-105 transition-transform`}>
+        <Icon className="w-4.5 h-4.5 text-white" style={{ width: '18px', height: '18px' }} />
       </div>
-      <span className="text-[9px] text-gray-400 font-medium">{label}</span>
+      <span className="text-[9px] text-gray-400 font-medium group-hover:text-gray-300 transition-colors">{label}</span>
     </button>
+  )
+}
+
+function SectionLabel({ icon: Icon, label }: { icon: React.ComponentType<{ className?: string }>; label: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <Icon className="w-3.5 h-3.5 text-gray-500" />
+      <span className="text-gray-400 text-[11px] font-semibold uppercase tracking-widest">{label}</span>
+    </div>
+  )
+}
+
+function ResourceBar({ icon, label, value, percent, color, track }: { icon: React.ReactNode; label: string; value: string; percent: number; color: string; track: string }) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5 text-gray-300">
+          {icon}
+          <span className="text-[11px] font-medium">{label}</span>
+        </div>
+        <span className="text-[11px] text-gray-500">{value}</span>
+      </div>
+      <div className={`h-1.5 rounded-full ${track} overflow-hidden`}>
+        <div className={`h-full rounded-full ${color} transition-all duration-700`} style={{ width: `${percent}%` }} />
+      </div>
+    </div>
+  )
+}
+
+function StatChip({ icon, label, color }: { icon: React.ReactNode; label: string; color: string }) {
+  return (
+    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 border border-white/5 justify-center">
+      <span className={color}>{icon}</span>
+      <span className="text-[10px] text-gray-300 font-medium">{label}</span>
+    </div>
+  )
+}
+
+function ActivityItem({ icon, text, time, iconColor }: { icon: React.ReactNode; text: string; time: string; iconColor: string }) {
+  return (
+    <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 border border-white/5 hover:bg-white/[0.07] transition-colors">
+      <div className={`${iconColor} shrink-0`}>{icon}</div>
+      <div className="flex-1 min-w-0">
+        <p className="text-gray-200 text-[11px] font-medium truncate">{text}</p>
+      </div>
+      <span className="text-gray-600 text-[10px] shrink-0">{time}</span>
+    </div>
   )
 }
