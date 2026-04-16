@@ -81,7 +81,7 @@ export default function Home() {
     <div className="relative h-screen w-screen overflow-hidden select-none">
       {/* Background wallpaper */}
       <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-50"
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: "url('/android-bg.jpg')", filter: 'blur(3px)', transform: 'scale(1.05)' }}
       />
       {/* Dark overlay for depth */}
