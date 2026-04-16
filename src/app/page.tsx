@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Smartphone, Search, Settings, Power, Bell, Wifi, Globe,
@@ -62,10 +62,20 @@ export default function Home() {
   const [toolOpen, setToolOpen] = useState(false)
   const [selectedApp, setSelectedApp] = useState<string | null>(null)
 
-  // Current time display
-  const now = new Date()
-  const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-  const dateStr = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })
+  // Time display — only computed on client to avoid hydration mismatch
+  const [timeStr, setTimeStr] = useState('')
+  const [dateStr, setDateStr] = useState('')
+
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date()
+      setTimeStr(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+      setDateStr(now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }))
+    }
+    updateTime()
+    const interval = setInterval(updateTime, 30_000)
+    return () => clearInterval(interval)
+  }, [])
 
   return (
     <div className="relative h-screen w-screen overflow-hidden select-none">
@@ -78,7 +88,7 @@ export default function Home() {
       {/* ── Android Status Bar ── */}
       <div className="relative z-20 h-8 bg-black/40 backdrop-blur-sm flex items-center justify-between px-4 text-white text-[11px]">
         <div className="flex items-center gap-3">
-          <span className="font-semibold">{timeStr}</span>
+          <span className="font-semibold">{timeStr || '--:--'}</span>
         </div>
         <div className="flex items-center gap-2">
           <Bluetooth className="w-3 h-3 opacity-60" />
@@ -148,10 +158,10 @@ export default function Home() {
             className="flex flex-col items-center mb-8"
           >
             <div className="text-6xl font-extralight text-white tracking-wider drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
-              {timeStr}
+              {timeStr || '--:--'}
             </div>
             <div className="text-sm text-white/70 mt-1.5 font-light drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
-              {dateStr}
+              {dateStr || 'Loading...'}
             </div>
           </motion.div>
 
