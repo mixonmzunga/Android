@@ -7,7 +7,8 @@ import {
   Phone, MessageSquare, FileText, Image, Video, Music,
   Camera, Users, MapPin, Radio, Compass, MonitorSmartphone,
   Grid3X3, PlusCircle, HelpCircle, User, Lock,
-  Upload, Folder, ChevronDown, X, HardDrive, CloudUpload
+  Upload, Folder, ChevronDown, X, HardDrive, CloudUpload,
+  Battery, Signal, Volume2, Bluetooth
 } from 'lucide-react'
 
 // ---- Types ----
@@ -19,75 +20,102 @@ interface AppItem {
   badge?: number
 }
 
-// ---- Data ----
+// ---- Data: 4 rows x 5 columns uniform grid ----
 const appGrid: AppItem[][] = [
   [
-    { id: 'ringtones', label: 'Ringtones', icon: Radio, color: 'from-orange-400 to-orange-500' },
-    { id: 'find-phone', label: 'Find Phone', icon: MapPin, color: 'from-emerald-400 to-emerald-500' },
-    { id: 'messages', label: 'Messages', icon: MessageSquare, color: 'from-blue-400 to-blue-500', badge: 5 },
-    { id: 'call-logs', label: 'Call Logs', icon: Phone, color: 'from-cyan-400 to-cyan-500', badge: 2 },
-    { id: 'discovery', label: 'Discovery', icon: Compass, color: 'from-purple-400 to-purple-500' },
+    { id: 'messages', label: 'Messages', icon: MessageSquare, color: 'from-blue-400 to-blue-600', badge: 5 },
+    { id: 'call-logs', label: 'Call Logs', icon: Phone, color: 'from-cyan-400 to-cyan-600', badge: 2 },
+    { id: 'contacts', label: 'Contacts', icon: Users, color: 'from-sky-400 to-sky-600' },
+    { id: 'photos', label: 'Photos', icon: Image, color: 'from-rose-400 to-rose-600' },
+    { id: 'videos', label: 'Videos', icon: Video, color: 'from-red-400 to-red-600' },
   ],
   [
-    { id: 'mirroring', label: 'Mirroring', icon: MonitorSmartphone, color: 'from-teal-400 to-teal-500' },
-    { id: 'videos', label: 'Videos', icon: Video, color: 'from-red-400 to-red-500' },
-    { id: 'files', label: 'Files', icon: Folder, color: 'from-amber-400 to-amber-500' },
-    { id: 'frequent', label: 'Frequent', icon: HardDrive, color: 'from-indigo-400 to-indigo-500' },
-    { id: 'add', label: 'Add', icon: PlusCircle, color: 'from-gray-400 to-gray-500' },
+    { id: 'music', label: 'Music', icon: Music, color: 'from-pink-400 to-pink-600' },
+    { id: 'files', label: 'Files', icon: Folder, color: 'from-amber-400 to-amber-600' },
+    { id: 'apps', label: 'Apps', icon: Grid3X3, color: 'from-violet-400 to-violet-600' },
+    { id: 'ringtones', label: 'Ringtones', icon: Radio, color: 'from-orange-400 to-orange-600' },
+    { id: 'camera', label: 'Camera', icon: Camera, color: 'from-lime-500 to-lime-600' },
   ],
   [
-    { id: 'contacts', label: 'Contacts', icon: Users, color: 'from-sky-400 to-sky-500' },
-    { id: 'music', label: 'Music', icon: Music, color: 'from-pink-400 to-pink-500' },
-    { id: 'camera', label: 'Camera', icon: Camera, color: 'from-lime-400 to-lime-500' },
+    { id: 'mirroring', label: 'Mirroring', icon: MonitorSmartphone, color: 'from-teal-400 to-teal-600' },
+    { id: 'find-phone', label: 'Find Phone', icon: MapPin, color: 'from-emerald-400 to-emerald-600' },
+    { id: 'control', label: 'Control', icon: Lock, color: 'from-fuchsia-400 to-fuchsia-600' },
+    { id: 'discovery', label: 'Discovery', icon: Compass, color: 'from-purple-400 to-purple-600' },
     { id: 'help', label: 'Help', icon: HelpCircle, color: 'from-yellow-400 to-yellow-500' },
   ],
   [
-    { id: 'apps', label: 'Apps', icon: Grid3X3, color: 'from-violet-400 to-violet-500' },
-    { id: 'photos', label: 'Photos', icon: Image, color: 'from-rose-400 to-rose-500' },
-    { id: 'control', label: 'Control', icon: Lock, color: 'from-fuchsia-400 to-fuchsia-500' },
-    { id: 'account', label: 'Account', icon: User, color: 'from-blue-400 to-blue-500' },
+    { id: 'frequent', label: 'Frequent', icon: HardDrive, color: 'from-indigo-400 to-indigo-600' },
+    { id: 'account', label: 'Account', icon: User, color: 'from-blue-400 to-blue-600' },
+    { id: 'add', label: 'Add', icon: PlusCircle, color: 'from-slate-400 to-slate-500' },
   ],
+]
+
+const dockApps: AppItem[] = [
+  { id: 'phone', label: 'Phone', icon: Phone, color: 'from-green-400 to-green-600' },
+  { id: 'dock-messages', label: 'Messages', icon: MessageSquare, color: 'from-blue-400 to-blue-600', badge: 5 },
+  { id: 'dock-camera', label: 'Camera', icon: Camera, color: 'from-slate-500 to-slate-600' },
+  { id: 'dock-browser', label: 'Browser', icon: Globe, color: 'from-orange-400 to-orange-600' },
+  { id: 'dock-apps', label: 'Apps', icon: Grid3X3, color: 'from-purple-400 to-purple-600' },
 ]
 
 export default function Home() {
   const [toolOpen, setToolOpen] = useState(false)
   const [selectedApp, setSelectedApp] = useState<string | null>(null)
 
+  // Current time display
+  const now = new Date()
+  const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  const dateStr = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })
+
   return (
-    <div className="relative h-screen w-screen overflow-hidden">
-      {/* Background - Ocean teal wallpaper */}
+    <div className="relative h-screen w-screen overflow-hidden select-none">
+      {/* Background wallpaper */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: "url('/android-bg.png')" }}
       />
-      {/* Dark overlay for readability */}
-      <div className="absolute inset-0 bg-black/10" />
 
-      {/* Top Navigation Bar */}
-      <header className="relative z-20 h-12 bg-gray-900/70 backdrop-blur-md flex items-center justify-between px-4 border-b border-white/5">
-        {/* Left: Logo */}
+      {/* ── Android Status Bar ── */}
+      <div className="relative z-20 h-8 bg-black/40 backdrop-blur-sm flex items-center justify-between px-4 text-white text-[11px]">
+        <div className="flex items-center gap-3">
+          <span className="font-semibold">{timeStr}</span>
+        </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-blue-500">
+          <Bluetooth className="w-3 h-3 opacity-60" />
+          <Wifi className="w-3 h-3" />
+          <Signal className="w-3 h-3" />
+          <div className="flex items-center gap-0.5 ml-1">
+            <span className="text-[10px] opacity-80">78%</span>
+            <Battery className="w-3.5 h-3.5" />
+          </div>
+        </div>
+      </div>
+
+      {/* ── Web Top Bar (Search + Controls) ── */}
+      <header className="relative z-20 h-11 bg-gray-900/60 backdrop-blur-md flex items-center justify-between px-4 border-b border-white/5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-blue-500 shadow-sm shadow-blue-500/30">
             <Smartphone className="w-4 h-4 text-white" />
           </div>
-          <span className="text-white font-bold text-sm tracking-wide">DroidControl</span>
+          <span className="text-white font-bold text-sm tracking-wide hidden sm:inline">DroidControl</span>
         </div>
 
-        {/* Center: Search */}
-        <div className="hidden sm:flex items-center relative max-w-sm flex-1 mx-8">
-          <Search className="absolute left-3 w-3.5 h-3.5 text-gray-400" />
+        <div className="flex items-center relative max-w-xs flex-1 mx-4 sm:mx-6">
+          <Search className="absolute left-3 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
           <input
             type="text"
-            placeholder="Search files, apps, messages..."
-            className="w-full h-8 pl-9 pr-4 rounded-full bg-white/10 border border-white/10 text-xs text-white placeholder:text-gray-400 focus:outline-none focus:bg-white/15 focus:border-white/20 transition-all"
+            placeholder="Search files, apps..."
+            className="w-full h-8 pl-9 pr-4 rounded-full bg-white/10 border border-white/5 text-xs text-white placeholder:text-gray-500 focus:outline-none focus:bg-white/15 focus:border-white/20 transition-all"
           />
         </div>
 
-        {/* Right: System Icons */}
-        <div className="flex items-center gap-3">
-          <div className="hidden sm:flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/20">
-            <Wifi className="w-3 h-3 text-emerald-400" />
-            <span className="text-[10px] font-medium text-emerald-400">Connected</span>
+        <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/20">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+            </span>
+            <span className="text-[10px] font-semibold text-emerald-400">Online</span>
           </div>
           <button className="relative p-1.5 rounded-lg hover:bg-white/10 transition-colors">
             <Bell className="w-4 h-4 text-gray-300" />
@@ -95,86 +123,106 @@ export default function Home() {
               3
             </span>
           </button>
-          <button className="p-1.5 rounded-lg hover:bg-white/10 transition-colors">
+          <button className="p-1.5 rounded-lg hover:bg-white/10 transition-colors hidden sm:block">
             <Settings className="w-4 h-4 text-gray-300" />
           </button>
-          <button className="p-1.5 rounded-lg hover:bg-white/10 transition-colors">
+          <button className="p-1.5 rounded-lg hover:bg-white/10 transition-colors hidden sm:block">
             <Power className="w-4 h-4 text-gray-300" />
           </button>
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <div className="relative z-10 flex h-[calc(100vh-48px)]">
-        {/* App Grid (Center) */}
-        <div className="flex-1 flex items-center justify-center p-6">
-          <div className="w-full max-w-2xl space-y-8">
-            {appGrid.map((row, rowIdx) => (
-              <motion.div
-                key={rowIdx}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 + rowIdx * 0.1, duration: 0.4 }}
-                className="flex justify-center gap-6 sm:gap-8 lg:gap-12"
-              >
-                {row.map((app) => (
+      {/* ── Main Desktop Area ── */}
+      <div className="relative z-10 flex" style={{ height: 'calc(100vh - 76px)' }}>
+
+        {/* Center: Phone Desktop */}
+        <div className="flex-1 flex flex-col items-center justify-between py-6 px-4 overflow-y-auto">
+          {/* Top spacing */}
+          <div />
+
+          {/* Clock Widget */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="flex flex-col items-center mb-8"
+          >
+            <div className="text-6xl font-extralight text-white tracking-wider drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
+              {timeStr}
+            </div>
+            <div className="text-sm text-white/70 mt-1.5 font-light drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
+              {dateStr}
+            </div>
+          </motion.div>
+
+          {/* App Grid */}
+          <div className="w-full max-w-xl">
+            <div className="grid grid-cols-5 gap-y-6 gap-x-4 place-items-center">
+              {appGrid.flat().map((app, i) => (
+                <motion.div
+                  key={app.id}
+                  initial={{ opacity: 0, scale: 0.7 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.15 + i * 0.03, duration: 0.3, type: 'spring', stiffness: 300 }}
+                >
                   <AppIcon
-                    key={app.id}
                     app={app}
                     isSelected={selectedApp === app.id}
                     onClick={() => setSelectedApp(selectedApp === app.id ? null : app.id)}
                   />
-                ))}
-              </motion.div>
-            ))}
-
-            {/* Dock bar */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, duration: 0.5 }}
-              className="flex justify-center pt-4"
-            >
-              <div className="flex items-center gap-6 sm:gap-8 lg:gap-12 px-8 py-4 rounded-2xl bg-gray-900/40 backdrop-blur-md border border-white/10">
-                <DockIcon icon={Phone} label="Phone" color="from-green-400 to-green-500" />
-                <DockIcon icon={MessageSquare} label="Messages" color="from-blue-400 to-blue-500" badge={5} />
-                <DockIcon icon={Camera} label="Camera" color="from-gray-400 to-gray-500" />
-                <DockIcon icon={Grid3X3} label="Apps" color="from-purple-400 to-purple-500" />
-              </div>
-            </motion.div>
+                </motion.div>
+              ))}
+            </div>
           </div>
+
+          {/* Dock Bar - Fixed at bottom */}
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5, duration: 0.5, type: 'spring', stiffness: 200 }}
+            className="w-full max-w-md mt-8"
+          >
+            <div className="flex items-center justify-center gap-5 px-6 py-3.5 rounded-3xl bg-gray-900/50 backdrop-blur-xl border border-white/10 shadow-xl shadow-black/20">
+              {dockApps.map((app) => (
+                <DockIcon key={app.id} app={app} onClick={() => setSelectedApp(app.id)} />
+              ))}
+            </div>
+          </motion.div>
         </div>
 
-        {/* Toolbox Toggle Button (always visible) */}
+        {/* Toolbox Toggle Tab */}
         <button
           onClick={() => setToolOpen(!toolOpen)}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-30 bg-gray-900/70 backdrop-blur-md text-white px-1.5 py-6 rounded-l-lg hover:bg-gray-800/80 transition-colors border border-r-0 border-white/10"
+          className="absolute right-0 top-1/2 -translate-y-1/2 z-30 bg-gray-900/60 backdrop-blur-md text-white/80 px-1 py-8 rounded-l-xl hover:bg-gray-800/70 hover:text-white transition-all border border-r-0 border-white/10"
           aria-label="Toggle Toolbox"
         >
-          <ChevronDown className={`w-4 h-4 transition-transform ${toolOpen ? 'rotate-90' : '-rotate-90'}`} />
+          <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${toolOpen ? 'rotate-90' : '-rotate-90'}`} />
         </button>
 
         {/* Right Panel: Toolbox */}
         <AnimatePresence>
           {toolOpen && (
             <motion.div
-              initial={{ x: 320, opacity: 0 }}
+              initial={{ x: 300, opacity: 0 }}
               animate={{ x: 0, opacity: 1 }}
-              exit={{ x: 320, opacity: 0 }}
+              exit={{ x: 300, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              className="w-72 shrink-0 bg-gray-900/80 backdrop-blur-xl border-l border-white/10 flex flex-col overflow-hidden"
+              className="w-[280px] shrink-0 bg-gray-900/85 backdrop-blur-2xl border-l border-white/10 flex flex-col overflow-hidden"
             >
               {/* Toolbox Header */}
-              <div className="px-4 py-3 bg-blue-500/80 flex items-center justify-between">
-                <span className="text-white font-semibold text-sm">Toolbox</span>
-                <button onClick={() => setToolOpen(false)} className="p-1 rounded hover:bg-white/10 transition-colors">
+              <div className="px-4 py-3 bg-blue-500/70 flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-2">
+                  <Grid3X3 className="w-4 h-4 text-white/80" />
+                  <span className="text-white font-semibold text-sm">Toolbox</span>
+                </div>
+                <button onClick={() => setToolOpen(false)} className="p-1 rounded-md hover:bg-white/10 transition-colors">
                   <X className="w-4 h-4 text-white" />
                 </button>
               </div>
 
               {/* Tool shortcuts */}
-              <div className="px-4 py-3 border-b border-white/10">
-                <div className="flex items-center justify-around">
+              <div className="px-4 py-4 border-b border-white/5 shrink-0">
+                <div className="grid grid-cols-4 gap-2">
                   <ToolIcon icon={Smartphone} label="Summary" />
                   <ToolIcon icon={FileText} label="Files" />
                   <ToolIcon icon={Globe} label="URL" />
@@ -183,40 +231,52 @@ export default function Home() {
               </div>
 
               {/* Upload destination */}
-              <div className="px-4 py-3 border-b border-white/10">
-                <p className="text-gray-400 text-[10px] font-medium uppercase tracking-wider mb-2">Upload Destination</p>
-                <div className="flex items-center gap-2 bg-white/5 rounded-lg px-3 py-2 border border-white/10">
-                  <Folder className="w-3.5 h-3.5 text-amber-400" />
-                  <span className="text-gray-300 text-xs">/sdcard/droidcontrol/upload</span>
+              <div className="px-4 py-3 border-b border-white/5 shrink-0">
+                <p className="text-gray-500 text-[10px] font-semibold uppercase tracking-widest mb-2">Upload Destination</p>
+                <div className="flex items-center gap-2 bg-white/5 rounded-lg px-3 py-2.5 border border-white/5">
+                  <Folder className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span className="text-gray-300 text-[11px] font-mono truncate">/sdcard/droid/upload</span>
                 </div>
               </div>
 
               {/* Drag & Drop area */}
-              <div className="flex-1 flex flex-col items-center justify-center px-6 py-8">
-                <div className="w-20 h-20 rounded-full bg-white/5 border-2 border-dashed border-white/20 flex items-center justify-center mb-4 hover:border-blue-400/50 hover:bg-blue-400/5 transition-colors cursor-pointer">
-                  <Upload className="w-8 h-8 text-gray-400" />
-                </div>
-                <p className="text-gray-400 text-xs text-center mb-1">Drag & Drop files here</p>
+              <div className="flex-1 flex flex-col items-center justify-center px-6 py-6">
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  className="w-24 h-24 rounded-2xl bg-white/5 border-2 border-dashed border-white/15 flex items-center justify-center mb-4 hover:border-blue-400/40 hover:bg-blue-400/5 transition-colors cursor-pointer"
+                >
+                  <CloudUpload className="w-10 h-10 text-gray-400" />
+                </motion.div>
+                <p className="text-gray-300 text-xs text-center font-medium mb-0.5">Drag & Drop files here</p>
                 <p className="text-gray-500 text-[10px] text-center">or click to browse</p>
-                <button className="mt-4 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-xs font-medium rounded-lg transition-colors flex items-center gap-2">
+                <button className="mt-5 px-5 py-2 bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold rounded-xl transition-colors flex items-center gap-2 shadow-lg shadow-blue-500/20">
                   <Upload className="w-3.5 h-3.5" />
                   Upload Files
                 </button>
               </div>
 
               {/* Device Status */}
-              <div className="px-4 py-3 bg-gray-900/60 border-t border-white/10">
-                <div className="flex items-center gap-2">
+              <div className="px-4 py-3 bg-black/30 border-t border-white/5 shrink-0">
+                <div className="flex items-center gap-2 mb-2">
                   <span className="relative flex h-2 w-2">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                   </span>
-                  <span className="text-emerald-400 text-[10px] font-medium">Samsung Galaxy S24 • Online</span>
+                  <span className="text-emerald-400 text-[11px] font-semibold">Samsung Galaxy S24</span>
                 </div>
-                <div className="flex items-center gap-3 mt-2 text-[10px] text-gray-400">
-                  <span>🔋 78%</span>
-                  <span>💾 64.2/256 GB</span>
-                  <span>📡 5G</span>
+                <div className="grid grid-cols-3 gap-2 text-[10px]">
+                  <div className="flex items-center gap-1 text-gray-400">
+                    <Battery className="w-3 h-3 text-emerald-400" />
+                    <span>78%</span>
+                  </div>
+                  <div className="flex items-center gap-1 text-gray-400">
+                    <HardDrive className="w-3 h-3 text-blue-400" />
+                    <span>64.2/256G</span>
+                  </div>
+                  <div className="flex items-center gap-1 text-gray-400">
+                    <Signal className="w-3 h-3 text-cyan-400" />
+                    <span>5G</span>
+                  </div>
                 </div>
               </div>
             </motion.div>
@@ -227,7 +287,8 @@ export default function Home() {
       {/* App Detail Overlay */}
       <AnimatePresence>
         {selectedApp && (() => {
-          const app = appGrid.flat().find(a => a.id === selectedApp)
+          const allApps = [...appGrid.flat(), ...dockApps]
+          const app = allApps.find(a => a.id === selectedApp)
           if (!app) return null
           const Icon = app.icon
           return (
@@ -235,31 +296,31 @@ export default function Home() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 z-40 bg-black/50 backdrop-blur-sm flex items-center justify-center"
+              className="absolute inset-0 z-40 bg-black/60 backdrop-blur-sm flex items-center justify-center"
               onClick={() => setSelectedApp(null)}
             >
               <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.8, opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                className="bg-gray-900/90 backdrop-blur-xl rounded-3xl p-8 border border-white/10 shadow-2xl max-w-sm w-full mx-4"
+                initial={{ scale: 0.7, opacity: 0, y: 20 }}
+                animate={{ scale: 1, opacity: 1, y: 0 }}
+                exit={{ scale: 0.7, opacity: 0, y: 20 }}
+                transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+                className="bg-gray-900/95 backdrop-blur-2xl rounded-3xl p-8 border border-white/10 shadow-2xl max-w-xs w-full mx-4"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex flex-col items-center text-center">
-                  <div className={`w-20 h-20 rounded-2xl bg-gradient-to-br ${app.color} flex items-center justify-center shadow-lg mb-4`}>
+                  <div className={`w-20 h-20 rounded-[22px] bg-gradient-to-br ${app.color} flex items-center justify-center shadow-xl mb-5`}>
                     <Icon className="w-10 h-10 text-white" />
                   </div>
-                  <h3 className="text-white text-lg font-semibold mb-1">{app.label}</h3>
-                  <p className="text-gray-400 text-xs mb-6">Manage your {app.label.toLowerCase()} remotely</p>
+                  <h3 className="text-white text-lg font-bold mb-1">{app.label}</h3>
+                  <p className="text-gray-400 text-xs mb-8">Manage your {app.label.toLowerCase()} remotely from this device</p>
                   <div className="flex gap-3 w-full">
                     <button
                       onClick={() => setSelectedApp(null)}
-                      className="flex-1 px-4 py-2.5 bg-white/10 hover:bg-white/15 text-white text-sm rounded-xl transition-colors"
+                      className="flex-1 px-4 py-2.5 bg-white/10 hover:bg-white/15 text-white text-sm rounded-xl transition-colors font-medium"
                     >
                       Close
                     </button>
-                    <button className="flex-1 px-4 py-2.5 bg-blue-500 hover:bg-blue-600 text-white text-sm rounded-xl transition-colors font-medium">
+                    <button className="flex-1 px-4 py-2.5 bg-blue-500 hover:bg-blue-600 text-white text-sm rounded-xl transition-colors font-bold shadow-lg shadow-blue-500/25">
                       Open
                     </button>
                   </div>
@@ -273,7 +334,7 @@ export default function Home() {
   )
 }
 
-// ---- Sub-Components ----
+/* ── Sub-Components ── */
 
 function AppIcon({ app, isSelected, onClick }: { app: AppItem; isSelected: boolean; onClick: () => void }) {
   const Icon = app.icon
@@ -281,53 +342,56 @@ function AppIcon({ app, isSelected, onClick }: { app: AppItem; isSelected: boole
   return (
     <motion.button
       onClick={onClick}
-      whileHover={{ scale: 1.08 }}
-      whileTap={{ scale: 0.95 }}
-      className="flex flex-col items-center gap-2 group"
+      whileHover={{ scale: 1.12 }}
+      whileTap={{ scale: 0.92 }}
+      className="flex flex-col items-center gap-1.5 group"
     >
       <div className="relative">
-        <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br ${app.color} flex items-center justify-center shadow-lg transition-shadow group-hover:shadow-xl group-hover:shadow-black/20`}>
-          <Icon className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
+        <div className={`w-[52px] h-[52px] rounded-[14px] bg-gradient-to-br ${app.color} flex items-center justify-center shadow-lg transition-shadow group-hover:shadow-xl group-hover:shadow-black/30`}>
+          <Icon className="w-6 h-6 text-white drop-shadow-sm" />
         </div>
         {app.badge && (
-          <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[9px] font-bold text-white bg-red-500 rounded-full ring-2 ring-gray-900/50">
+          <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[9px] font-bold text-white bg-red-500 rounded-full ring-2 ring-black/30 shadow-sm">
             {app.badge}
           </span>
         )}
         {isSelected && (
           <motion.div
             layoutId="app-selected"
-            className="absolute -inset-1 rounded-2xl border-2 border-white/50"
-            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+            className="absolute -inset-1.5 rounded-[18px] border-2 border-white/60"
+            transition={{ type: 'spring', stiffness: 350, damping: 30 }}
           />
         )}
       </div>
-      <span className="text-[11px] font-medium text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+      <span className="text-[10px] font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] max-w-[64px] truncate">
         {app.label}
       </span>
     </motion.button>
   )
 }
 
-function DockIcon({ icon: Icon, label, color, badge }: { icon: React.ComponentType<{ className?: string }>; label: string; color: string; badge?: number }) {
+function DockIcon({ app, onClick }: { app: AppItem; onClick: () => void }) {
+  const Icon = app.icon
+
   return (
     <motion.button
-      whileHover={{ scale: 1.1, y: -4 }}
-      whileTap={{ scale: 0.95 }}
-      className="flex flex-col items-center gap-1.5 group"
+      onClick={onClick}
+      whileHover={{ scale: 1.12, y: -3 }}
+      whileTap={{ scale: 0.92 }}
+      className="flex flex-col items-center gap-1 group"
     >
       <div className="relative">
-        <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${color} flex items-center justify-center shadow-md transition-shadow group-hover:shadow-lg`}>
-          <Icon className="w-6 h-6 text-white" />
+        <div className={`w-[48px] h-[48px] rounded-[14px] bg-gradient-to-br ${app.color} flex items-center justify-center shadow-md transition-shadow group-hover:shadow-lg group-hover:shadow-black/30`}>
+          <Icon className="w-5.5 h-5.5 text-white drop-shadow-sm" style={{ width: '22px', height: '22px' }} />
         </div>
-        {badge && (
-          <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[16px] h-[16px] px-0.5 text-[8px] font-bold text-white bg-red-500 rounded-full ring-2 ring-gray-900/50">
-            {badge}
+        {app.badge && (
+          <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[16px] h-[16px] px-0.5 text-[8px] font-bold text-white bg-red-500 rounded-full ring-2 ring-black/30">
+            {app.badge}
           </span>
         )}
       </div>
-      <span className="text-[10px] font-medium text-white/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-        {label}
+      <span className="text-[9px] font-medium text-white/70 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+        {app.label}
       </span>
     </motion.button>
   )
@@ -335,8 +399,8 @@ function DockIcon({ icon: Icon, label, color, badge }: { icon: React.ComponentTy
 
 function ToolIcon({ icon: Icon, label }: { icon: React.ComponentType<{ className?: string }>; label: string }) {
   return (
-    <button className="flex flex-col items-center gap-1.5 p-2 rounded-lg hover:bg-white/10 transition-colors">
-      <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
+    <button className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-white/10 transition-colors">
+      <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center">
         <Icon className="w-4 h-4 text-white" />
       </div>
       <span className="text-[9px] text-gray-400 font-medium">{label}</span>
