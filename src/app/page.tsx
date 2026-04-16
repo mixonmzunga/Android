@@ -81,9 +81,11 @@ export default function Home() {
     <div className="relative h-screen w-screen overflow-hidden select-none">
       {/* Background wallpaper */}
       <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/android-bg.jpg')" }}
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-50"
+        style={{ backgroundImage: "url('/android-bg.jpg')", filter: 'blur(3px)', transform: 'scale(1.05)' }}
       />
+      {/* Dark overlay for depth */}
+      <div className="absolute inset-0 bg-black/30" />
 
       {/* ── Android Status Bar ── */}
       <div className="relative z-20 h-8 bg-black/40 backdrop-blur-sm flex items-center justify-between px-4 text-white text-[11px]">
