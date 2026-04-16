@@ -82,7 +82,7 @@ export default function Home() {
       {/* Background wallpaper */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/android-bg.png')" }}
+        style={{ backgroundImage: "url('/android-bg.jpg')" }}
       />
 
       {/* ── Android Status Bar ── */}
