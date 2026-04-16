@@ -82,7 +82,7 @@ export default function Home() {
       {/* Background wallpaper */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/android-bg.jpg')", filter: 'blur(3px)', transform: 'scale(1.05)' }}
+        style={{ backgroundImage: "url('/android-bg.jpg')", filter: 'blur(8px)', transform: 'scale(1.1)' }}
       />
       {/* Dark overlay for depth */}
       <div className="absolute inset-0 bg-black/30" />
