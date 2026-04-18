@@ -95,7 +95,7 @@ export default function Home() {
   // Auto-show login on first visit if not connected
   useEffect(() => {
     if (!connectedDevice) {
-      const timer = setTimeout(() => setLoginOpen(true), 500)
+      const timer = setTimeout(() => setLoginOpen(true), 800)
       return () => clearTimeout(timer)
     }
   }, [])
@@ -118,37 +118,37 @@ export default function Home() {
       {/* Background wallpaper */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/android-bg.jpg')", filter: 'blur(8px)', transform: 'scale(1.1)' }}
+        style={{ backgroundImage: "url('/android-bg.jpg')" }}
       />
-      {/* Dark overlay for depth */}
-      <div className="absolute inset-0 bg-black/30" />
+      {/* Subtle dark overlay for readability */}
+      <div className="absolute inset-0 bg-black/25" />
 
       {/* ── Android Status Bar ── */}
-      <div className="relative z-20 h-8 bg-black/40 backdrop-blur-sm flex items-center justify-between px-4 text-white text-[11px]">
+      <div className="relative z-20 h-9 bg-black/40 backdrop-blur-sm flex items-center justify-between px-5 text-white text-[11px]">
         <div className="flex items-center gap-3">
           <span className="font-semibold">{timeStr || '--:--'}</span>
         </div>
-        <div className="flex items-center gap-2">
-          <Bluetooth className="w-3 h-3 opacity-60" />
-          <Wifi className="w-3 h-3" />
-          <Signal className="w-3 h-3" />
-          <div className="flex items-center gap-0.5 ml-1">
+        <div className="flex items-center gap-2.5">
+          <Bluetooth className="w-3.5 h-3.5 opacity-60" />
+          <Wifi className="w-3.5 h-3.5" />
+          <Signal className="w-3.5 h-3.5" />
+          <div className="flex items-center gap-1 ml-1">
             <span className="text-[10px] opacity-80">78%</span>
-            <Battery className="w-3.5 h-3.5" />
+            <Battery className="w-4 h-4" />
           </div>
         </div>
       </div>
 
       {/* ── Web Top Bar (Search + Controls) ── */}
-      <header className="relative z-20 h-11 bg-gray-900/60 backdrop-blur-md flex items-center justify-between px-4 border-b border-white/5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-blue-500 shadow-sm shadow-blue-500/30">
-            <Smartphone className="w-4 h-4 text-white" />
+      <header className="relative z-20 h-12 bg-gray-900/60 backdrop-blur-md flex items-center justify-between px-5 border-b border-white/5">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-500 shadow-sm shadow-blue-500/30">
+            <Smartphone className="w-4.5 h-4.5 text-white" style={{ width: '18px', height: '18px' }} />
           </div>
           <span className="text-white font-bold text-sm tracking-wide hidden sm:inline">DroidControl</span>
         </div>
 
-        <div className="flex items-center relative max-w-xs flex-1 mx-4 sm:mx-6">
+        <div className="flex items-center relative max-w-xs flex-1 mx-5 sm:mx-8">
           <Search className="absolute left-3 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
           <input
             type="text"
@@ -201,10 +201,10 @@ export default function Home() {
       </header>
 
       {/* ── Main Desktop Area ── */}
-      <div className="relative z-10 flex" style={{ height: 'calc(100vh - 76px)' }}>
+      <div className="relative z-10 flex" style={{ height: 'calc(100vh - 84px)' }}>
 
         {/* Center: Phone Desktop */}
-        <div className="flex-1 flex flex-col items-center justify-between py-4 sm:py-6 px-4 overflow-y-auto">
+        <div className="flex-1 flex flex-col items-center justify-between py-5 sm:py-8 md:py-10 px-4 overflow-y-auto">
           {/* Top spacing */}
           <div />
 
@@ -213,19 +213,19 @@ export default function Home() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="flex flex-col items-center mb-4 sm:mb-8"
+            className="flex flex-col items-center mb-6 sm:mb-10"
           >
             <div className="text-5xl sm:text-6xl md:text-7xl font-extralight text-white tracking-wider drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
               {timeStr || '--:--'}
             </div>
-            <div className="text-xs sm:text-sm text-white/70 mt-1.5 font-light drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
+            <div className="text-sm sm:text-base text-white/70 mt-2 font-light drop-shadow-[0_1px_3px_rgba(0,0,0,0.5)]">
               {dateStr || 'Loading...'}
             </div>
           </motion.div>
 
           {/* App Grid */}
           <div className="w-full max-w-xl">
-            <div className="grid grid-cols-5 gap-y-4 sm:gap-y-6 gap-x-2 sm:gap-x-4 place-items-center">
+            <div className="grid grid-cols-5 gap-y-5 sm:gap-y-7 md:gap-y-8 gap-x-3 sm:gap-x-5 md:gap-x-6 place-items-center">
               {appGrid.flat().map((app, i) => (
                 <motion.div
                   key={app.id}
@@ -247,9 +247,9 @@ export default function Home() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.5, type: 'spring', stiffness: 200 }}
-            className="w-full max-w-md mt-4 sm:mt-8"
+            className="w-full max-w-md mt-6 sm:mt-10"
           >
-            <div className="flex items-center justify-center gap-4 sm:gap-5 px-4 sm:px-6 py-2.5 sm:py-3.5 rounded-3xl bg-gray-900/50 backdrop-blur-xl border border-white/10 shadow-xl shadow-black/20">
+            <div className="flex items-center justify-center gap-4 sm:gap-5 md:gap-6 px-5 sm:px-6 py-3 sm:py-4 rounded-3xl bg-gray-900/50 backdrop-blur-xl border border-white/10 shadow-xl shadow-black/20">
               {dockApps.map((app) => (
                 <DockIcon key={app.id} app={app} onClick={() => app.panel && openPanel(app.id)} />
               ))}
@@ -260,7 +260,7 @@ export default function Home() {
         {/* Toolbox Toggle Tab */}
         <button
           onClick={() => setToolOpen(!toolOpen)}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-30 bg-gray-900/60 backdrop-blur-md text-white/80 px-1 py-8 rounded-l-xl hover:bg-gray-800/70 hover:text-white transition-all border border-r-0 border-white/10"
+          className="absolute right-0 top-1/2 -translate-y-1/2 z-30 bg-gray-900/60 backdrop-blur-md text-white/80 px-1.5 py-8 rounded-l-xl hover:bg-gray-800/70 hover:text-white transition-all border border-r-0 border-white/10"
           aria-label="Toggle Toolbox"
         >
           <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${toolOpen ? 'rotate-90' : '-rotate-90'}`} />
@@ -453,21 +453,21 @@ function AppIcon({ app, onClick }: { app: AppItem; onClick: () => void }) {
   return (
     <motion.button
       onClick={onClick}
-      whileHover={{ scale: 1.12 }}
+      whileHover={{ scale: 1.1 }}
       whileTap={{ scale: 0.92 }}
-      className="flex flex-col items-center gap-1 sm:gap-1.5 group"
+      className="flex flex-col items-center gap-1.5 sm:gap-2 group"
     >
       <div className="relative">
-        <div className={`w-12 h-12 sm:w-[52px] sm:h-[52px] md:w-[58px] md:h-[58px] rounded-[14px] bg-gradient-to-br ${app.color} flex items-center justify-center shadow-lg transition-shadow group-hover:shadow-xl group-hover:shadow-black/30`}>
-          <Icon className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-white drop-shadow-sm" />
+        <div className={`w-14 h-14 sm:w-16 sm:h-16 md:w-[68px] md:h-[68px] rounded-2xl bg-gradient-to-br ${app.color} flex items-center justify-center shadow-lg transition-shadow group-hover:shadow-xl group-hover:shadow-black/30`}>
+          <Icon className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-white drop-shadow-sm" />
         </div>
         {app.badge && (
-          <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[16px] sm:min-w-[18px] h-[16px] sm:h-[18px] px-0.5 sm:px-1 text-[8px] sm:text-[9px] font-bold text-white bg-red-500 rounded-full ring-2 ring-black/30 shadow-sm">
+          <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] sm:min-w-[20px] h-[18px] sm:h-[20px] px-0.5 sm:px-1 text-[9px] sm:text-[10px] font-bold text-white bg-red-500 rounded-full ring-2 ring-black/30 shadow-sm">
             {app.badge}
           </span>
         )}
       </div>
-      <span className="text-[9px] sm:text-[10px] font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] max-w-[56px] sm:max-w-[64px] truncate">
+      <span className="text-[10px] sm:text-[11px] md:text-xs font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] max-w-[64px] sm:max-w-[72px] md:max-w-[80px] truncate text-center">
         {app.label}
       </span>
     </motion.button>
@@ -480,21 +480,21 @@ function DockIcon({ app, onClick }: { app: AppItem; onClick: () => void }) {
   return (
     <motion.button
       onClick={onClick}
-      whileHover={{ scale: 1.12, y: -3 }}
+      whileHover={{ scale: 1.1, y: -3 }}
       whileTap={{ scale: 0.92 }}
-      className="flex flex-col items-center gap-0.5 sm:gap-1 group"
+      className="flex flex-col items-center gap-1 group"
     >
       <div className="relative">
-        <div className={`w-10 h-10 sm:w-[44px] sm:h-[44px] md:w-[48px] md:h-[48px] rounded-[12px] bg-gradient-to-br ${app.color} flex items-center justify-center shadow-md transition-shadow group-hover:shadow-lg group-hover:shadow-black/30`}>
-          <Icon className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-white drop-shadow-sm" style={{ width: '20px', height: '20px' }} />
+        <div className={`w-11 h-11 sm:w-12 sm:h-12 md:w-[52px] md:h-[52px] rounded-2xl bg-gradient-to-br ${app.color} flex items-center justify-center shadow-md transition-shadow group-hover:shadow-lg group-hover:shadow-black/30`}>
+          <Icon className="w-5 h-5 sm:w-[22px] sm:h-[22px] md:w-6 md:h-6 text-white drop-shadow-sm" />
         </div>
         {app.badge && (
-          <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[14px] sm:min-w-[16px] h-[14px] sm:h-[16px] px-0.5 text-[7px] sm:text-[8px] font-bold text-white bg-red-500 rounded-full ring-2 ring-black/30">
+          <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[15px] sm:min-w-[16px] h-[15px] sm:h-[16px] px-0.5 text-[7px] sm:text-[8px] font-bold text-white bg-red-500 rounded-full ring-2 ring-black/30">
             {app.badge}
           </span>
         )}
       </div>
-      <span className="text-[8px] sm:text-[9px] font-medium text-white/70 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
+      <span className="text-[8px] sm:text-[9px] md:text-[10px] font-medium text-white/70 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
         {app.label}
       </span>
     </motion.button>

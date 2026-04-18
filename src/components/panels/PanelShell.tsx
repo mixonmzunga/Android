@@ -27,7 +27,7 @@ export default function PanelShell({ title, icon, color, onClose, children }: Pa
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.92, opacity: 0, y: 20 }}
           transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-          className="relative w-full max-w-2xl max-h-[75vh] rounded-2xl bg-white shadow-2xl shadow-black/20 flex flex-col overflow-hidden"
+          className="relative w-full max-w-2xl max-h-[80vh] rounded-2xl bg-white shadow-2xl shadow-black/20 flex flex-col overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Title Bar */}

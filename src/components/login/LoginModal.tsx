@@ -128,7 +128,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
     }
   }, [countdown, session, qrStatus])
 
-  // ── Poll for connection status (every 3 seconds, less aggressive) ──
+  // ── Poll for connection status (every 5 seconds, less aggressive) ──
   useEffect(() => {
     if (!session || qrStatus !== 'scanning') return
 
@@ -152,7 +152,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
       } catch {
         // silently continue polling
       }
-    }, 3000)
+    }, 5000)
 
     return () => {
       if (pollIntervalRef.current) clearInterval(pollIntervalRef.current)
@@ -387,8 +387,8 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
             </button>
           </div>
 
-          {/* 3 Steps - hidden on small screens */}
-          <div className="hidden sm:block w-full max-w-[280px] space-y-2.5 mb-5">
+          {/* 3 Steps */}
+          <div className="w-full max-w-[280px] space-y-2.5 mb-5">
             {[
               { num: '1', text: 'Open DroidControl on your phone' },
               { num: '2', text: 'Tap the QR scanner icon' },
