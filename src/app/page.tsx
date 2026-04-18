@@ -9,8 +9,9 @@ import {
   Grid3X3, PlusCircle, HelpCircle, User, Lock,
   Upload, Folder, ChevronDown, X, HardDrive, CloudUpload,
   Battery, Signal, Volume2, Bluetooth, Cpu, Download,
-  CheckCircle, Clock, Zap, Shield, RefreshCw
+  CheckCircle, Clock, Zap, Shield, RefreshCw, Cable
 } from 'lucide-react'
+import LoginModal from '@/components/login/LoginModal'
 
 // ---- Types ----
 interface AppItem {
@@ -62,6 +63,8 @@ const dockApps: AppItem[] = [
 export default function Home() {
   const [toolOpen, setToolOpen] = useState(false)
   const [selectedApp, setSelectedApp] = useState<string | null>(null)
+  const [loginOpen, setLoginOpen] = useState(false)
+  const [connectedDevice, setConnectedDevice] = useState<{ name: string; model: string; android: string } | null>(null)
 
   // Time display — only computed on client to avoid hydration mismatch
   const [timeStr, setTimeStr] = useState('')
@@ -123,6 +126,15 @@ export default function Home() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => setLoginOpen(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500/20 border border-teal-500/30 hover:bg-teal-500/30 transition-colors"
+          >
+            <Cable className="w-3.5 h-3.5 text-teal-400" />
+            <span className="text-[11px] font-semibold text-teal-400 hidden sm:inline">
+              {connectedDevice ? connectedDevice.name : 'Connect Device'}
+            </span>
+          </button>
           <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/20">
             <span className="relative flex h-1.5 w-1.5">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -350,6 +362,40 @@ export default function Home() {
           )}
         </AnimatePresence>
       </div>
+
+      {/* Login Modal */}
+      <AnimatePresence>
+        {loginOpen && (
+          <LoginModal
+            onConnect={(deviceInfo) => {
+              setConnectedDevice(deviceInfo)
+              setLoginOpen(false)
+            }}
+            onClose={() => setLoginOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Connected Device Toast */}
+      <AnimatePresence>
+        {connectedDevice && !loginOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 40, x: '-50%' }}
+            animate={{ opacity: 1, y: 0, x: '-50%' }}
+            exit={{ opacity: 0, y: 40, x: '-50%' }}
+            className="fixed bottom-6 left-1/2 z-50 flex items-center gap-3 px-5 py-3 rounded-xl bg-emerald-600/90 backdrop-blur-lg border border-emerald-400/30 shadow-xl shadow-emerald-500/20"
+          >
+            <CheckCircle className="w-5 h-5 text-white" />
+            <div>
+              <p className="text-white text-sm font-semibold">{connectedDevice.name} Connected</p>
+              <p className="text-emerald-100/70 text-xs">{connectedDevice.model} • Android {connectedDevice.android}</p>
+            </div>
+            <button onClick={() => setConnectedDevice(null)} className="ml-3 p-1 rounded-lg hover:bg-white/10 transition-colors">
+              <X className="w-4 h-4 text-white/60" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* App Detail Overlay */}
       <AnimatePresence>

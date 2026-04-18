@@ -22,3 +22,37 @@ Stage Summary:
 - Framer Motion animations throughout (page transitions, hover effects, staggered loading)
 - Mobile responsive with slide-out sidebar
 - Ready for preview at / route
+
+---
+Task ID: 2
+Agent: LoginModal
+Task: Professional Login/QR Code Modal Component
+
+Work Log:
+- Read project context from worklog.md and analyzed existing codebase (page.tsx, package.json, shadcn/ui components)
+- Created `/src/components/login/LoginModal.tsx` — full-featured 'use client' component with:
+  - Left panel: teal/cyan gradient with QR code, scanning line animation, countdown timer, 3 numbered steps, security badge
+  - Right panel: white sign-in form with email/password inputs, show/hide toggle, error display, social login buttons (Google/Apple with brand colors)
+  - QR connection flow: GET /api/connect on mount, countdown from expiresIn, poll POST /api/connect every 2s, simulate-connect and sign-in actions
+  - Connected state with checkmark animation, auto-refresh on expiry
+  - Framer-motion panel animations, decorative circles, proper cleanup of intervals on unmount
+- Created `/src/app/api/connect/route.ts` — API route with in-memory session store supporting:
+  - GET: creates QR session with sessionId, qrData JSON, 120s expiry
+  - POST: handles check (polling), simulate-connect (delayed transition to connected), and sign-in actions
+  - Auto-cleanup of expired sessions, mock device info from 4 Android devices
+- Updated `/src/app/page.tsx` to integrate LoginModal:
+  - Added "Connect Device" button in top bar (teal accent with Cable icon)
+  - LoginModal appears on click with backdrop-blur overlay
+  - Connected device toast notification at bottom with device info
+  - Button text updates to show connected device name
+- Fixed ESLint parsing error (nested JSX in conditional) and unused eslint-disable directive
+- Refactored countdown timer useEffect for proper dependency management
+- All lint passes cleanly, dev server compiles successfully, API endpoints tested and working
+
+Stage Summary:
+- LoginModal component at /src/components/login/LoginModal.tsx (~460 lines)
+- API route at /src/app/api/connect/route.ts (~100 lines)
+- Page integration with Connect Device button and connection toast
+- Full QR code lifecycle: generate → scan → connect → device info callback
+- Professional light-mode design matching AirDroid-style aesthetic
+- Ready for preview at / route (click "Connect Device" button in top bar)
