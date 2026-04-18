@@ -114,7 +114,7 @@ export default function Home() {
   })
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden select-none">
+    <div className="relative h-screen w-screen overflow-hidden select-none scrollbar-none">
       {/* Background wallpaper */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -204,7 +204,7 @@ export default function Home() {
       <div className="relative z-10 flex" style={{ height: 'calc(100vh - 72px)' }}>
 
         {/* Center: Phone Desktop */}
-        <div className="flex-1 flex flex-col items-center justify-between py-3 sm:py-5 md:py-8 lg:py-10 px-3 sm:px-4 overflow-y-auto">
+        <div className="flex-1 flex flex-col items-center justify-between py-3 sm:py-5 md:py-8 lg:py-10 px-3 sm:px-4 overflow-y-auto scrollbar-none">
           {/* Top spacing */}
           <div />
 
