@@ -56,7 +56,7 @@ export default function MusicPanel({ onClose }: Props) {
         <div className="flex items-center justify-center py-12 text-gray-400 text-sm">Loading...</div>
       ) : (
         <>
-          <div className="space-y-1 max-h-[35vh] overflow-y-auto mb-4">
+          <div className="space-y-1 max-h-[30vh] sm:max-h-[32vh] md:max-h-[35vh] overflow-y-auto mb-4">
             {tracks.map((t, i) => (
               <button
                 key={t.id}

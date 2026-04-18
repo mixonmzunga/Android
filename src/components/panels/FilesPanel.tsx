@@ -100,7 +100,7 @@ export default function FilesPanel({ onClose }: Props) {
           <p className="text-sm">Empty folder</p>
         </div>
       ) : (
-        <div className="space-y-0.5 max-h-[40vh] overflow-y-auto">
+        <div className="space-y-0.5 max-h-[35vh] sm:max-h-[40vh] overflow-y-auto">
           {[...folders, ...fileItems].map(f => (
             <button
               key={f.id}

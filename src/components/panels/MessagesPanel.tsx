@@ -62,15 +62,15 @@ export default function MessagesPanel({ onClose }: Props) {
 
   return (
     <PanelShell title="Messages" icon={<MessageSquare className="w-4 h-4 text-white" />} color="bg-gradient-to-r from-blue-500 to-blue-600" onClose={onClose}>
-      <div className="flex gap-4 h-[50vh]">
+      <div className="flex gap-2 sm:gap-3 md:gap-4 h-[40vh] sm:h-[45vh] md:h-[50vh]">
         {/* Contact List */}
-        <div className="w-56 shrink-0 border-r border-gray-100 pr-3">
+        <div className="w-40 sm:w-48 md:w-56 shrink-0 border-r border-gray-100 pr-2 sm:pr-3">
           <div className="relative mb-3">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
-            <Input placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)} className="pl-8 h-8 text-xs" />
+            <Input placeholder="Search..." value={search} onChange={e => setSearch(e.target.value)} className="pl-7 sm:pl-8 h-7 sm:h-8 text-[10px] sm:text-xs" />
           </div>
           <div className="flex items-center gap-1.5 mb-3 px-1">
-            <span className="text-xs font-semibold text-gray-700">Chats</span>
+            <span className="text-[10px] sm:text-xs font-semibold text-gray-700">Chats</span>
             {unreadCount > 0 && (
               <span className="px-1.5 py-0.5 text-[10px] font-bold bg-blue-500 text-white rounded-full">{unreadCount}</span>
             )}

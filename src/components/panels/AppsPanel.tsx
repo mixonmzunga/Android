@@ -71,7 +71,7 @@ export default function AppsPanel({ onClose }: Props) {
       {loading ? (
         <div className="flex items-center justify-center py-12 text-gray-400 text-sm">Loading...</div>
       ) : (
-        <div className="space-y-1.5 max-h-[45vh] overflow-y-auto">
+        <div className="space-y-1.5 max-h-[35vh] sm:max-h-[40vh] md:max-h-[45vh] overflow-y-auto">
           {filtered.map((a, i) => (
             <div key={a.id} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-50 transition-colors">
               <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${appColors[i % appColors.length]} flex items-center justify-center shrink-0`}>

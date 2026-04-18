@@ -62,7 +62,7 @@ export default function SettingsPanel({ onClose }: Props) {
       {loading ? (
         <div className="flex items-center justify-center py-12 text-gray-400 text-sm">Loading...</div>
       ) : (
-        <div className="space-y-5 max-h-[45vh] overflow-y-auto">
+        <div className="space-y-5 max-h-[35vh] sm:max-h-[40vh] md:max-h-[45vh] overflow-y-auto">
           {settingGroups.map(group => (
             <div key={group.title}>
               <div className="flex items-center gap-2 mb-3">

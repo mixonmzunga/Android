@@ -38,7 +38,7 @@ export default function RingtonesPanel({ onClose }: Props) {
       {loading ? (
         <div className="flex items-center justify-center py-12 text-gray-400 text-sm">Loading...</div>
       ) : (
-        <div className="space-y-1.5 max-h-[45vh] overflow-y-auto">
+        <div className="space-y-1.5 max-h-[35vh] sm:max-h-[40vh] md:max-h-[45vh] overflow-y-auto">
           {ringtones.map((r, i) => (
             <div key={r.id} className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${playing === r.id ? 'bg-orange-50' : 'hover:bg-gray-50'}`}>
               <button

@@ -49,7 +49,7 @@ export default function VideosPanel({ onClose }: Props) {
       ) : videos.length === 0 ? (
         <div className="flex items-center justify-center py-12 text-gray-400 text-sm">No videos found</div>
       ) : (
-        <div className="space-y-2 max-h-[45vh] overflow-y-auto">
+        <div className="space-y-2 max-h-[35vh] sm:max-h-[40vh] md:max-h-[45vh] overflow-y-auto">
           {videos.map((v, i) => (
             <div key={v.id} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-50 transition-colors">
               <div className={`w-16 h-10 rounded-lg bg-gradient-to-br ${colors[i % colors.length]} flex items-center justify-center shrink-0`}>

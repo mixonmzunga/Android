@@ -52,7 +52,7 @@ export default function PhotosPanel({ onClose }: Props) {
       {loading ? (
         <div className="flex items-center justify-center py-12 text-gray-400 text-sm">Loading...</div>
       ) : (
-        <div className="grid grid-cols-4 gap-2 max-h-[45vh] overflow-y-auto">
+        <div className="grid grid-cols-4 gap-2 max-h-[35vh] sm:max-h-[40vh] md:max-h-[45vh] overflow-y-auto">
           {displayed.map((p, i) => (
             <button
               key={p.id}

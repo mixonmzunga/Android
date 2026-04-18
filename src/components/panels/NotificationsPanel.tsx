@@ -64,7 +64,7 @@ export default function NotificationsPanel({ onClose }: Props) {
       ) : notifications.length === 0 ? (
         <div className="flex items-center justify-center py-12 text-gray-400 text-sm">No notifications</div>
       ) : (
-        <div className="space-y-1.5 max-h-[45vh] overflow-y-auto">
+        <div className="space-y-1.5 max-h-[35vh] sm:max-h-[40vh] md:max-h-[45vh] overflow-y-auto">
           {notifications.map(n => {
             const config = typeConfig[n.type] || typeConfig.info
             return (
