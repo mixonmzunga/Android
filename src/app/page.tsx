@@ -13,6 +13,7 @@ import {
   LogOut
 } from 'lucide-react'
 import LoginModal from '@/components/login/LoginModal'
+import { useDeviceStore, hydrateDeviceStore } from '@/lib/store'
 import {
   MessagesPanel, CallLogsPanel, ContactsPanel, PhotosPanel,
   VideosPanel, MusicPanel, FilesPanel, AppsPanel, SettingsPanel,
@@ -75,7 +76,7 @@ export default function Home() {
   const [toolOpen, setToolOpen] = useState(false)
   const [activePanel, setActivePanel] = useState<string | null>(null)
   const [loginOpen, setLoginOpen] = useState(false)
-  const [connectedDevice, setConnectedDevice] = useState<{ name: string; model: string; android: string } | null>(null)
+  const { device: connectedDevice, connect, disconnect } = useDeviceStore()
 
   // Time display — only computed on client to avoid hydration mismatch
   const [timeStr, setTimeStr] = useState('')
@@ -92,13 +93,17 @@ export default function Home() {
     return () => clearInterval(interval)
   }, [])
 
-  // Auto-show login on first visit if not connected
+  // Hydrate from localStorage + auto-show login if not connected
+  useEffect(() => {
+    hydrateDeviceStore()
+  }, [])
+
   useEffect(() => {
     if (!connectedDevice) {
       const timer = setTimeout(() => setLoginOpen(true), 800)
       return () => clearTimeout(timer)
     }
-  }, [])
+  }, [connectedDevice])
 
   const openPanel = (id: string) => {
     setActivePanel(id)
@@ -190,7 +195,7 @@ export default function Home() {
           </button>
           {connectedDevice && (
             <button
-              onClick={() => { setConnectedDevice(null) }}
+              onClick={() => disconnect()}
               className="p-1 sm:p-1.5 rounded-lg hover:bg-white/10 transition-colors hidden sm:block"
               title="Disconnect"
             >
@@ -409,8 +414,8 @@ export default function Home() {
       <AnimatePresence>
         {loginOpen && (
           <LoginModal
-            onConnect={(deviceInfo) => {
-              setConnectedDevice(deviceInfo)
+            onConnect={(deviceInfo, accessToken) => {
+              connect(deviceInfo, accessToken || 'session-token')
               setLoginOpen(false)
             }}
             onClose={() => setLoginOpen(false)}
@@ -432,7 +437,7 @@ export default function Home() {
               <p className="text-white text-xs sm:text-sm font-semibold">{connectedDevice.name} Connected</p>
               <p className="text-emerald-100/70 text-[10px] sm:text-xs">{connectedDevice.model} • Android {connectedDevice.android}</p>
             </div>
-            <button onClick={() => setConnectedDevice(null)} className="ml-2 sm:ml-3 p-1 rounded-lg hover:bg-white/10 transition-colors">
+            <button onClick={() => disconnect()} className="ml-2 sm:ml-3 p-1 rounded-lg hover:bg-white/10 transition-colors">
               <X className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/60" />
             </button>
           </motion.div>

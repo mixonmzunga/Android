@@ -72,3 +72,36 @@ Stage Summary:
 - QR login with reduced polling frequency
 - Professional modal panels with 80vh max height
 - Zero lint errors
+
+---
+Task ID: 5
+Agent: CRUD API Migration Agent
+Task: Update all CRUD API routes to use new Prisma schema with deviceId foreign keys
+
+Work Log:
+- Read worklog.md and Prisma schema to understand current state
+- Updated 11 API route files to use new Prisma model names and deviceId FK pattern:
+  1. contacts/route.ts — Added ?deviceId= filter on GET, require deviceId on POST, kept ?search= support
+  2. files/route.ts — Fixed db.fileItem → db.file, added ?deviceId= filter, require deviceId on POST (via formData), kept ?path= directory listing
+  3. photos/route.ts — Added ?deviceId= and ?album= filters on GET, added POST with deviceId required
+  4. apps/route.ts — Added ?deviceId= filter on GET, POST supports both toggle (existing app by id) and create (new app with deviceId)
+  5. music/route.ts — Added ?deviceId= filter on GET, added POST with deviceId required
+  6. ringtones/route.ts — Added ?deviceId= filter on GET, added POST with deviceId required
+  7. call-logs/route.ts — Added ?deviceId= filter on GET, removed broken contactId join (CallLog model has no contactId), added POST with deviceId
+  8. notifications/route.ts — Added ?deviceId= filter on GET, POST with deviceId required, PATCH now scoped to deviceId (single by id or all for device)
+  9. settings/route.ts — Added ?deviceId= filter on GET, PATCH now requires deviceId and uses compound unique key deviceId_key for upsert
+  10. activity/route.ts — Added ?deviceId= filter on GET, POST requires deviceId (uses Activity model, not FrequentPanel)
+  11. videos/route.ts — Replaced db.videoItem (removed model) with db.file query filtered by mimeType startsWith 'video/', added ?deviceId= filter
+- Fixed pre-existing syntax errors in src/lib/commands.ts (11 instances of `)` instead of `}` after return statements)
+- All routes follow consistent pattern: GET accepts ?deviceId= for filtering (backward compat if omitted), POST requires deviceId in body
+- Proper error handling with console.error logging and descriptive JSON error responses
+- Lint passes cleanly with zero errors
+
+Stage Summary:
+- All 11 CRUD API routes migrated to new Prisma schema with deviceId foreign keys
+- Fixed db.fileItem → db.file (files route)
+- Fixed db.videoItem → db.file with mimeType filter (videos route) 
+- Removed broken contactId join from call-logs (model no longer has that field)
+- Settings PATCH uses compound unique key @@unique([deviceId, key])
+- Notifications PATCH scoped by deviceId
+- Zero lint errors

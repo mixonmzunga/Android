@@ -1,19 +1,47 @@
 import { db } from '@/lib/db'
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const settings = await db.setting.findMany()
+    const deviceId = req.nextUrl.searchParams.get('deviceId') || undefined
+
+    const where: Record<string, unknown> = {}
+    if (deviceId) where.deviceId = deviceId
+
+    const settings = await db.setting.findMany({ where })
     const obj: Record<string, string> = {}
-    settings.forEach(s => { obj[s.key] = s.value })
+    settings.forEach((s) => {
+      obj[s.key] = s.value
+    })
     return NextResponse.json(obj)
-  } catch { return NextResponse.json({ error: 'Failed' }, { status: 500 }) }
+  } catch (error) {
+    console.error('[settings GET]', error)
+    return NextResponse.json({ error: 'Failed to fetch settings' }, { status: 500 })
+  }
 }
 
 export async function PATCH(req: Request) {
   try {
-    const { key, value } = await req.json()
-    const setting = await db.setting.upsert({ where: { key }, update: { value }, create: { key, value } })
+    const { deviceId, key, value } = await req.json()
+
+    if (!deviceId) {
+      return NextResponse.json({ error: 'deviceId is required' }, { status: 400 })
+    }
+    if (!key || value === undefined) {
+      return NextResponse.json({ error: 'key and value are required' }, { status: 400 })
+    }
+
+    // Upsert using the compound unique key @@unique([deviceId, key])
+    const setting = await db.setting.upsert({
+      where: {
+        deviceId_key: { deviceId, key },
+      },
+      update: { value },
+      create: { deviceId, key, value },
+    })
     return NextResponse.json(setting)
-  } catch { return NextResponse.json({ error: 'Failed' }, { status: 500 }) }
+  } catch (error) {
+    console.error('[settings PATCH]', error)
+    return NextResponse.json({ error: 'Failed to update setting' }, { status: 500 })
+  }
 }

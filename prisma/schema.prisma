@@ -8,139 +8,263 @@ datasource db {
 }
 
 model Device {
-  id           String   @id @default(cuid())
-  name         String
-  model        String
-  androidVer   String
-  battery      Int      @default(87)
-  storageUsed  Int      @default(64)
-  storageTotal Int      @default(256)
-  ramUsed      Float    @default(3.2)
-  ramTotal     Float    @default(8)
-  wifiEnabled  Boolean  @default(true)
-  bluetoothOn  Boolean  @default(true)
-  networkType  String   @default("5G")
-  online       Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String    @id @default(cuid())
+  name           String
+  model          String
+  androidVersion String    @map("android_version")
+  fcmToken       String?   @map("fcm_token")
+  apiKey         String?   @unique @map("api_key")
+  status         String    @default("offline") // online | offline | suspended
+  lastSeen       DateTime? @map("last_seen")
+  battery        Int       @default(87)
+  storageUsed    Int       @default(64) @map("storage_used")
+  storageTotal   Int       @default(256) @map("storage_total")
+  ramUsed        Float     @default(3.2) @map("ram_used")
+  ramTotal       Float     @default(8) @map("ram_total")
+  wifiEnabled    Boolean   @default(true) @map("wifi_enabled")
+  bluetoothOn    Boolean   @default(true) @map("bluetooth_on")
+  networkType    String    @default("5G") @map("network_type")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  pairingSessions PairingSession[]
+  webSessions     WebSession[]
+  commands        DeviceCommand[]
+  messages        Message[]
+  contacts        Contact[]
+  files           File[]
+  photos          Photo[]
+  callLogs        CallLog[]
+  apps            App[]
+  musicTracks     MusicTrack[]
+  ringtones       Ringtone[]
+  notifications   Notification[]
+  settings        Setting[]
+  activities      Activity[]
+
+  @@map("devices")
+}
+
+model PairingSession {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  qrData    String   @map("qr_data")
+  status    String   @default("pending") // pending | scanned | confirmed | expired | rejected
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  deviceId  String?  @map("device_id")
+
+  device Device? @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([token])
+  @@map("pairing_sessions")
+}
+
+model WebSession {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  deviceId  String   @map("device_id")
+  userAgent String?  @map("user_agent")
+  ip        String?
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([token])
+  @@map("web_sessions")
+}
+
+model DeviceCommand {
+  id          String    @id @default(cuid())
+  deviceId    String    @map("device_id")
+  type        String
+  payload     String?
+  status      String    @default("pending") // pending | sent | executing | completed | failed | timeout
+  response    String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  completedAt DateTime? @map("completed_at")
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([status])
+  @@map("device_commands")
 }
 
 model Contact {
   id       String  @id @default(cuid())
+  deviceId String  @map("device_id")
   name     String
   phone    String
   email    String?
   avatar   String?
   favorite Boolean @default(false)
+
+  device   Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@index([deviceId])
+  @@map("contacts")
 }
 
 model Message {
   id        String   @id @default(cuid())
-  contactId String
+  deviceId  String   @map("device_id")
+  contactId String   @map("contact_id")
   text      String
-  type      String
+  type      String   // sent | received
   read      Boolean  @default(false)
-  createdAt DateTime @default(now())
+  createdAt DateTime @default(now()) @map("created_at")
+
+  device  Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  contact Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([contactId])
+  @@map("messages")
 }
 
-model CallLog {
+model File {
   id        String   @id @default(cuid())
-  contactId String
-  duration  Int      @default(0)
-  type      String
-  createdAt DateTime @default(now())
-}
-
-model FileItem {
-  id        String   @id @default(cuid())
+  deviceId  String   @map("device_id")
   name      String
   path      String
   size      Int      @default(0)
-  type      String
-  mimeType  String?
-  createdAt DateTime @default(now())
-}
+  type      String   // file | folder
+  mimeType  String?  @map("mime_type")
+  createdAt DateTime @default(now()) @map("created_at")
 
-model App {
-  id         String  @id @default(cuid())
-  name       String
-  packageId  String
-  version    String  @default("1.0")
-  size       Int     @default(0)
-  icon       String?
-  installed  Boolean @default(true)
-  system     Boolean @default(false)
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([path])
+  @@map("files")
 }
 
 model Photo {
   id        String   @id @default(cuid())
+  deviceId  String   @map("device_id")
   name      String
   url       String
   size      Int      @default(0)
   album     String   @default("Camera")
   width     Int      @default(1920)
   height    Int      @default(1080)
-  createdAt DateTime @default(now())
+  createdAt DateTime @default(now()) @map("created_at")
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([album])
+  @@map("photos")
 }
 
-model VideoItem {
-  id        String   @id @default(cuid())
-  name      String
-  url       String
-  size      Int      @default(0)
-  duration  Int      @default(0)
-  thumbnail String?
-  createdAt DateTime @default(now())
+model CallLog {
+  id           String   @id @default(cuid())
+  deviceId     String   @map("device_id")
+  contactName  String   @map("contact_name")
+  phoneNumber  String   @map("phone_number")
+  type         String   // incoming | outgoing | missed
+  duration     Int      @default(0)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@map("call_logs")
+}
+
+model App {
+  id          String    @id @default(cuid())
+  deviceId    String    @map("device_id")
+  name        String
+  packageName String    @map("package_name")
+  version     String    @default("1.0")
+  size        Int       @default(0)
+  installed   Boolean   @default(true)
+  system      Boolean   @default(false)
+  installedAt DateTime? @map("installed_at")
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([packageName])
+  @@map("apps")
 }
 
 model MusicTrack {
   id       String  @id @default(cuid())
+  deviceId String  @map("device_id")
   title    String
   artist   String
   album    String
   duration Int     @default(0)
   url      String
-  coverArt String?
+  coverArt String? @map("cover_art")
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@map("music_tracks")
 }
 
 model Ringtone {
-  id        String  @id @default(cuid())
-  name      String
-  artist    String?
-  duration  Int     @default(0)
-  url       String
-  isDefault Boolean @default(false)
-}
+  id       String @id @default(cuid())
+  deviceId String @map("device_id")
+  name     String
+  duration Int    @default(0)
+  category String @default("default") // default | notification | alarm
+  url      String
 
-model Setting {
-  id    String @id @default(cuid())
-  key   String @unique
-  value String
-}
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
 
-model Activity {
-  id        String   @id @default(cuid())
-  text      String
-  icon      String
-  status    String
-  createdAt DateTime @default(now())
+  @@index([deviceId])
+  @@map("ringtones")
 }
 
 model Notification {
   id        String   @id @default(cuid())
+  deviceId  String   @map("device_id")
+  appName   String   @map("app_name")
   title     String
-  message   String
-  type      String
+  text      String
+  type      String   // success | info | warning | error
   read      Boolean  @default(false)
-  appName   String?
-  createdAt DateTime @default(now())
+  createdAt DateTime @default(now()) @map("created_at")
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([read])
+  @@map("notifications")
 }
 
-model QrSession {
-  id         String   @id @default(cuid())
-  token      String   @unique
-  connected  Boolean  @default(false)
-  deviceInfo String?
-  createdAt  DateTime @default(now())
-  expiresAt  DateTime
+model Setting {
+  id      String @id @default(cuid())
+  deviceId String @map("device_id")
+  key     String
+  value   String
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, key])
+  @@index([deviceId])
+  @@map("settings")
+}
+
+model Activity {
+  id        String   @id @default(cuid())
+  deviceId  String   @map("device_id")
+  text      String
+  icon      String
+  status    String   // completed | pending | failed
+  createdAt DateTime @default(now()) @map("created_at")
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@map("activities")
 }
