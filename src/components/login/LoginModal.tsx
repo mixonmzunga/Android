@@ -19,7 +19,8 @@ type QRStatus = 'scanning' | 'connecting' | 'connected'
 
 interface QRSession {
   sessionId: string
-  qrData: string
+  token: string
+  connectUrl: string
   expiresIn: number
 }
 
@@ -74,7 +75,12 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
       const res = await fetch('/api/connect')
       const data = await res.json()
       if (data.sessionId) {
-        setSession(data)
+        setSession({
+          sessionId: data.sessionId,
+          token: data.token,
+          connectUrl: data.connectUrl,
+          expiresIn: data.expiresIn,
+        })
         setCountdown(data.expiresIn)
       }
     } catch {
@@ -95,7 +101,6 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
   useEffect(() => {
     if (!session) return
 
-    // Initial display
     setTimeDisplay(`${Math.floor(countdown / 60)}:${String(countdown % 60).padStart(2, '0')}`)
 
     countdownRef.current = setInterval(() => {
@@ -123,7 +128,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
     }
   }, [countdown, session, qrStatus])
 
-  // ── Poll for connection status ──
+  // ── Poll for connection status (every 3 seconds, less aggressive) ──
   useEffect(() => {
     if (!session || qrStatus !== 'scanning') return
 
@@ -147,7 +152,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
       } catch {
         // silently continue polling
       }
-    }, 2000)
+    }, 3000)
 
     return () => {
       if (pollIntervalRef.current) clearInterval(pollIntervalRef.current)
@@ -197,7 +202,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
         body: JSON.stringify({ action: 'sign-in', email, password }),
       })
       const data = await res.json()
-      if (data.status === 'connected') {
+      if (data.deviceInfo || data.success) {
         onConnect(data.deviceInfo || { name: 'Personal Device', model: 'Generic Android', android: '13' })
       } else {
         setSignInError(data.error || 'Sign in failed. Please try again.')
@@ -220,7 +225,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
     >
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/20 backdrop-blur-md" onClick={onClose} />
@@ -229,7 +234,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
       {onClose && (
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-all"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 w-9 h-9 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-all"
         >
           <X className="w-5 h-5" />
         </button>
@@ -241,7 +246,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
         animate={{ scale: 1, opacity: 1, y: 0 }}
         exit={{ scale: 0.9, opacity: 0, y: 20 }}
         transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-        className="relative z-10 w-full max-w-[920px] max-h-[calc(100vh-3rem)] rounded-2xl overflow-hidden shadow-2xl flex"
+        className="relative z-10 w-full max-w-[920px] max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-3rem)] rounded-2xl overflow-hidden shadow-2xl flex flex-col md:flex-row"
       >
         {/* ════════════════════════════════════════════
             LEFT PANEL — QR Code Section
@@ -250,7 +255,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
           initial={{ x: -20, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={{ delay: 0.1, duration: 0.5 }}
-          className="relative w-[440px] shrink-0 bg-gradient-to-b from-teal-600 to-cyan-700 flex flex-col items-center py-8 px-7 overflow-hidden"
+          className="relative w-full md:w-[400px] lg:w-[440px] shrink-0 bg-gradient-to-b from-teal-600 to-cyan-700 flex flex-col items-center py-6 sm:py-8 px-5 sm:px-7 overflow-hidden"
         >
           {/* Decorative circles */}
           <div className="absolute -top-20 -left-20 w-60 h-60 rounded-full bg-white/5" />
@@ -259,18 +264,18 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
           <div className="absolute bottom-1/4 -left-8 w-16 h-16 rounded-full bg-white/5" />
 
           {/* Logo */}
-          <div className="relative flex flex-col items-center mb-6">
-            <div className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20 shadow-lg mb-3">
-              <Smartphone className="w-7 h-7 text-white" />
+          <div className="relative flex flex-col items-center mb-4 sm:mb-6">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/20 shadow-lg mb-2 sm:mb-3">
+              <Smartphone className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
             </div>
-            <h1 className="text-white text-xl font-bold tracking-tight">DroidControl</h1>
-            <p className="text-teal-100/70 text-xs mt-0.5">Android Device Manager</p>
+            <h1 className="text-white text-lg sm:text-xl font-bold tracking-tight">DroidControl</h1>
+            <p className="text-teal-100/70 text-[10px] sm:text-xs mt-0.5">Android Device Manager</p>
           </div>
 
           {/* QR Code Container */}
-          <div className="relative bg-white rounded-xl p-3 shadow-xl mb-4">
+          <div className="relative bg-white rounded-xl p-2.5 sm:p-3 shadow-xl mb-3 sm:mb-4">
             {/* QR Code or Loading */}
-            <div className="relative w-[200px] h-[200px] flex items-center justify-center">
+            <div className="relative w-[160px] h-[160px] sm:w-[200px] sm:h-[200px] flex items-center justify-center">
               {qrLoading ? (
                 <div className="flex flex-col items-center gap-3">
                   <Loader2 className="w-8 h-8 text-teal-600 animate-spin" />
@@ -279,12 +284,12 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
               ) : session ? (
                 <>
                   <QRCodeSVG
-                    value={session.qrData || session.connectUrl}
-                    size={200}
+                    value={session.connectUrl}
+                    size={160}
+                    className="w-[160px] h-[160px] sm:w-[200px] sm:h-[200px]"
                     level="M"
                     bgColor="#ffffff"
                     fgColor="#0d9488"
-                    className="rounded-sm"
                   />
 
                   {/* Scanning line animation */}
@@ -310,7 +315,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
                           animate={{ scale: 1 }}
                           transition={{ type: 'spring', stiffness: 400, damping: 20, delay: 0.1 }}
                         >
-                          <CheckCircle className="w-16 h-16 text-teal-500" />
+                          <CheckCircle className="w-14 h-14 sm:w-16 sm:h-16 text-teal-500" />
                         </motion.div>
                       </motion.div>
                     )}
@@ -325,7 +330,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
                         exit={{ opacity: 0 }}
                         className="absolute inset-0 bg-white/80 flex flex-col items-center justify-center rounded-sm"
                       >
-                        <Loader2 className="w-10 h-10 text-teal-500 animate-spin mb-2" />
+                        <Loader2 className="w-8 h-8 sm:w-10 sm:h-10 text-teal-500 animate-spin mb-2" />
                         <span className="text-xs font-semibold text-teal-700">Connecting...</span>
                       </motion.div>
                     )}
@@ -340,14 +345,14 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
             </div>
 
             {/* Corner brackets */}
-            <div className="absolute top-1 left-1 w-5 h-5 border-t-2 border-l-2 border-teal-500 rounded-tl-md" />
-            <div className="absolute top-1 right-1 w-5 h-5 border-t-2 border-r-2 border-teal-500 rounded-tr-md" />
-            <div className="absolute bottom-1 left-1 w-5 h-5 border-b-2 border-l-2 border-teal-500 rounded-bl-md" />
-            <div className="absolute bottom-1 right-1 w-5 h-5 border-b-2 border-r-2 border-teal-500 rounded-br-md" />
+            <div className="absolute top-1 left-1 w-4 h-4 sm:w-5 sm:h-5 border-t-2 border-l-2 border-teal-500 rounded-tl-md" />
+            <div className="absolute top-1 right-1 w-4 h-4 sm:w-5 sm:h-5 border-t-2 border-r-2 border-teal-500 rounded-tr-md" />
+            <div className="absolute bottom-1 left-1 w-4 h-4 sm:w-5 sm:h-5 border-b-2 border-l-2 border-teal-500 rounded-bl-md" />
+            <div className="absolute bottom-1 right-1 w-4 h-4 sm:w-5 sm:h-5 border-b-2 border-r-2 border-teal-500 rounded-br-md" />
           </div>
 
           {/* Countdown Timer */}
-          <div className="flex items-center gap-2 mb-4">
+          <div className="flex items-center gap-2 mb-3 sm:mb-4">
             <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
               countdown <= 10
                 ? 'bg-red-500/20 text-red-200'
@@ -364,7 +369,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-2 mb-5 w-full max-w-[240px]">
+          <div className="flex items-center gap-2 mb-4 sm:mb-5 w-full max-w-[240px]">
             <button
               onClick={() => fetchQr()}
               className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium transition-all border border-white/10"
@@ -382,8 +387,8 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
             </button>
           </div>
 
-          {/* 3 Steps */}
-          <div className="w-full max-w-[280px] space-y-2.5 mb-5">
+          {/* 3 Steps - hidden on small screens */}
+          <div className="hidden sm:block w-full max-w-[280px] space-y-2.5 mb-5">
             {[
               { num: '1', text: 'Open DroidControl on your phone' },
               { num: '2', text: 'Tap the QR scanner icon' },
@@ -412,16 +417,16 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
           initial={{ x: 20, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
           transition={{ delay: 0.2, duration: 0.5 }}
-          className="flex-1 bg-white flex flex-col py-8 px-8 overflow-y-auto"
+          className="flex-1 bg-white flex flex-col py-6 sm:py-8 px-5 sm:px-8 overflow-y-auto"
         >
           {/* Heading */}
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Welcome back</h2>
-            <p className="text-gray-500 text-sm mt-1">Sign in to manage your Android devices</p>
+          <div className="mb-5 sm:mb-6">
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">Welcome back</h2>
+            <p className="text-gray-500 text-xs sm:text-sm mt-1">Sign in to manage your Android devices</p>
           </div>
 
           {/* Sign In Form */}
-          <form onSubmit={handleSignIn} className="space-y-4 mb-5">
+          <form onSubmit={handleSignIn} className="space-y-3.5 sm:space-y-4 mb-4 sm:mb-5">
             {/* Email Input */}
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -430,7 +435,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
                 placeholder="Email address"
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setSignInError('') }}
-                className="w-full h-11 pl-10 pr-4 rounded-lg border border-gray-200 bg-gray-50/50 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/20 focus:bg-white transition-all"
+                className="w-full h-10 sm:h-11 pl-10 pr-4 rounded-lg border border-gray-200 bg-gray-50/50 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/20 focus:bg-white transition-all"
               />
             </div>
 
@@ -442,7 +447,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
                 placeholder="Password"
                 value={password}
                 onChange={(e) => { setPassword(e.target.value); setSignInError('') }}
-                className="w-full h-11 pl-10 pr-11 rounded-lg border border-gray-200 bg-gray-50/50 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/20 focus:bg-white transition-all"
+                className="w-full h-10 sm:h-11 pl-10 pr-11 rounded-lg border border-gray-200 bg-gray-50/50 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/20 focus:bg-white transition-all"
               />
               <button
                 type="button"
@@ -474,7 +479,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
             <button
               type="submit"
               disabled={signInLoading}
-              className="w-full h-11 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white text-sm font-bold shadow-lg shadow-teal-500/25 transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full h-10 sm:h-11 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white text-sm font-bold shadow-lg shadow-teal-500/25 transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {signInLoading ? (
                 <>
@@ -488,7 +493,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
           </form>
 
           {/* Stay Signed In / Forgot Password */}
-          <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center justify-between mb-4 sm:mb-5">
             <div className="flex items-center gap-2">
               <Checkbox
                 checked={staySignedIn}
@@ -503,7 +508,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
           </div>
 
           {/* Divider */}
-          <div className="relative mb-5">
+          <div className="relative mb-4 sm:mb-5">
             <div className="absolute inset-0 flex items-center">
               <div className="w-full border-t border-gray-200" />
             </div>
@@ -513,23 +518,23 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
           </div>
 
           {/* Social Login Buttons */}
-          <div className="flex gap-3 mb-6">
+          <div className="flex gap-3 mb-5 sm:mb-6">
             {/* Google Button */}
             <button
               type="button"
-              className="flex-1 h-12 flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#4285F4]/20 bg-[#4285F4]/5 hover:bg-[#4285F4]/10 hover:border-[#4285F4]/30 hover:shadow-md hover:shadow-[#4285F4]/10 transition-all"
+              className="flex-1 h-11 sm:h-12 flex items-center justify-center gap-2.5 rounded-lg border-2 border-[#4285F4]/20 bg-[#4285F4]/5 hover:bg-[#4285F4]/10 hover:border-[#4285F4]/30 hover:shadow-md hover:shadow-[#4285F4]/10 transition-all"
             >
-              <GoogleIcon className="w-6 h-6" />
-              <span className="font-bold text-[14px] text-[#4285F4]">Google</span>
+              <GoogleIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+              <span className="font-bold text-[13px] sm:text-[14px] text-[#4285F4]">Google</span>
             </button>
 
             {/* Apple Button */}
             <button
               type="button"
-              className="flex-1 h-12 flex items-center justify-center gap-2.5 rounded-lg border-2 border-black/10 bg-black/[0.03] hover:bg-black/[0.07] hover:border-black/20 hover:shadow-md hover:shadow-black/5 transition-all"
+              className="flex-1 h-11 sm:h-12 flex items-center justify-center gap-2.5 rounded-lg border-2 border-black/10 bg-black/[0.03] hover:bg-black/[0.07] hover:border-black/20 hover:shadow-md hover:shadow-black/5 transition-all"
             >
-              <AppleIcon className="w-6 h-6" />
-              <span className="font-bold text-[14px] text-black">Apple</span>
+              <AppleIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+              <span className="font-bold text-[13px] sm:text-[14px] text-black">Apple</span>
             </button>
           </div>
 
