@@ -279,7 +279,7 @@ export default function LoginModal({ onConnect, onClose }: LoginModalProps) {
               ) : session ? (
                 <>
                   <QRCodeSVG
-                    value={session.qrData}
+                    value={session.qrData || session.connectUrl}
                     size={200}
                     level="M"
                     bgColor="#ffffff"
